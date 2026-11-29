@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Computer Science Student &amp; Web Developer</strong><br>
-  Minimal, monochrome, Apple-inspired personal profile built with zero dependencies for instant loading on GitHub Pages.
+  Minimal, monochrome,personal profile built with zero dependencies for instant loading on GitHub Pages.
 </p>
 
 <p align="center">
