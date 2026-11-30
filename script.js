@@ -586,11 +586,11 @@
     });
   }
 
-  // Featured Projects cards SpecularBorder effect
+  // Featured Projects & Technical Skills cards SpecularBorder effect
   if (typeof window.initSpecularBorder === 'function') {
-    document.querySelectorAll('#projects .project-card').forEach((card) => {
+    document.querySelectorAll('#projects .project-card, #skills .skill-card').forEach((card) => {
       window.initSpecularBorder(card, {
-        radius: 18,
+        radius: card.classList.contains('skill-card') ? 16 : 18,
         intensity: 1,
         idleIntensity: 0.35,
         shineSize: 10,

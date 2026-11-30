@@ -904,6 +904,7 @@ h1, h2, h3 {
 }
 
 /* 4. Featured Projects */
+#skills,
 #projects {
   overflow-x: clip;
 }
