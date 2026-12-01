@@ -27,13 +27,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261130e">
+  <link rel="stylesheet" href="./styles.css?v=20261201c">
   <script src="./tech-text.js" defer></script>
   <script src="./star-border.js" defer></script>
   <script src="./specular-border.js" defer></script>
   <script src="./shiny-text.js" defer></script>
   <script src="./border-glow.js" defer></script>
-  <script src="./script.js?v=20261130e" defer></script>
+  <script src="./letter-glitch.js?v=20261201c" defer></script>
+  <script src="./script.js?v=20261201c" defer></script>
+  <script type="module" src="./lanyard.js?v=20261201b"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -410,9 +412,22 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; <span id="year">2026</span> Nikhil Meshram. All rights reserved.</p>
-      <a href="#top" class="text-link">Back to top <span aria-hidden="true">&uarr;</span></a>
+    <div class="footer-bar">
+      <div class="container footer-inner">
+        <p>&copy; <span id="year">2026</span> Nikhil Meshram. All rights reserved.</p>
+        <a href="#top" class="text-link">Back to top <span aria-hidden="true">&uarr;</span></a>
+      </div>
+    </div>
+
+    <div class="footer-lanyard-section" aria-label="Interactive 3D developer pass">
+      <div id="footer-lanyard-bg" class="letter-glitch footer-lanyard-bg" aria-hidden="true">
+        <canvas class="letter-glitch-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div id="footer-lanyard" class="lanyard"></div>
+      <div class="footer-lanyard-hint" aria-hidden="true">
+        <span class="eyebrow">Interactive Pass</span>
+        <span class="footer-lanyard-tip">Drag, stretch, throw, or click the card to flip</span>
+      </div>
     </div>
   </footer>
 </body>

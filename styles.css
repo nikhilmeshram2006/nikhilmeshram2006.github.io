@@ -1349,8 +1349,14 @@ h1, h2, h3 {
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
-  padding: 2rem 0;
+  padding: 0;
   background: var(--bg);
+  overflow-x: clip;
+}
+
+.footer-bar {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .footer-inner {
@@ -1360,6 +1366,71 @@ h1, h2, h3 {
   gap: 1rem;
   flex-wrap: wrap;
   font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.footer-lanyard-section {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, 72vh, 680px);
+  background: radial-gradient(circle at 50% 42%, var(--surface-elevated) 0%, var(--bg-subtle) 65%);
+  overflow: hidden;
+}
+
+.letter-glitch {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.letter-glitch-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-lanyard-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.footer-lanyard-section > .lanyard {
+  z-index: 1;
+}
+
+.lanyard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.lanyard-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-lanyard-hint {
+  position: absolute;
+  inset: auto 0 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  pointer-events: none;
+  text-align: center;
+  padding-inline: 1rem;
+  z-index: 2;
+}
+
+.footer-lanyard-tip {
+  font-size: 0.84rem;
   color: var(--muted);
 }
 
@@ -1434,6 +1505,10 @@ h1, h2, h3 {
     font-size: 0.9375rem;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .footer-lanyard-section {
+    height: clamp(440px, 64vh, 540px);
   }
 }
 

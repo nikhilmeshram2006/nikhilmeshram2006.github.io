@@ -632,4 +632,19 @@
       fillOpacity: 0.5
     });
   }
+
+  // Footer Lanyard-only LetterGlitch background
+  const footerLanyardBg = document.getElementById('footer-lanyard-bg');
+  if (footerLanyardBg && typeof window.initLetterGlitch === 'function') {
+    window.initLetterGlitch(footerLanyardBg, {
+      glitchColors: ['#000000', '#ffffff'],
+      glitchAmount: 0.5,
+      speed: 1,
+      flow: 0.5,
+      clickEffect: 'tear',
+      density: 0.78,
+      edgeFade: 0.07,
+      fontFamily: "'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+    });
+  }
 })();
