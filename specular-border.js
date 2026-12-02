@@ -160,6 +160,86 @@ void main() {
     return null;
   };
 
+  let sharedRenderer = null;
+  const getSharedRenderer = () => {
+    if (sharedRenderer) return sharedRenderer;
+
+    const sharedCanvas = document.createElement('canvas');
+    const gl = sharedCanvas.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false
+    });
+    if (!gl) return null;
+
+    let program = null;
+    let uniforms = {};
+    let buffer = null;
+    let vao = null;
+
+    const initResources = () => {
+      program = link(gl);
+      if (!program) return false;
+      uniforms = {};
+      for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
+      buffer = gl.createBuffer();
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
+      return true;
+    };
+
+    if (!initResources()) return null;
+
+    sharedCanvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+    });
+    sharedCanvas.addEventListener('webglcontextrestored', () => {
+      initResources();
+    });
+
+    sharedRenderer = {
+      renderTo(targetCanvas, targetCtx2d, p) {
+        const w = targetCanvas.width;
+        const h = targetCanvas.height;
+        if (!w || !h || gl.isContextLost() || !program) return;
+        if (sharedCanvas.width !== w) sharedCanvas.width = w;
+        if (sharedCanvas.height !== h) sharedCanvas.height = h;
+
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.uniform2f(uniforms.uCenter, p.cx, p.cy);
+        gl.uniform2f(uniforms.uHalf, p.hx, p.hy);
+        gl.uniform1f(uniforms.uRadius, p.radius);
+        gl.uniform1f(uniforms.uPx, p.ratio);
+        gl.uniform1f(uniforms.uSpot, p.spot);
+        gl.uniform2f(uniforms.uEntry, p.ex, p.ey);
+        gl.uniform3fv(uniforms.uLineColor, p.lineColor);
+        gl.uniform3fv(uniforms.uBaseColor, p.baseColor);
+        gl.uniform1f(uniforms.uIntensity, p.intensity);
+        gl.uniform2f(uniforms.uWindow, p.winX, p.winY);
+        gl.uniform1f(uniforms.uThickness, p.thickness);
+        gl.uniform1f(uniforms.uGlow, p.glow);
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindVertexArray(null);
+
+        targetCtx2d.clearRect(0, 0, w, h);
+        targetCtx2d.drawImage(sharedCanvas, 0, 0, w, h, 0, 0, w, h);
+      }
+    };
+
+    return sharedRenderer;
+  };
+
   window.initSpecularBorder = function initSpecularBorder(targetEl, options = {}) {
     if (!targetEl) return () => {};
 
@@ -172,29 +252,9 @@ void main() {
     }
     targetEl.classList.add('has-specular-border');
 
-    const gl = canvas.getContext('webgl2', {
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-      depth: false,
-      stencil: false
-    });
-    if (!gl) return () => {};
-
-    const program = link(gl);
-    if (!program) return () => {};
-
-    const uniforms = {};
-    for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
-
-    const buffer = gl.createBuffer();
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
+    const ctx2d = canvas.getContext('2d');
+    const renderer = getSharedRenderer();
+    if (!ctx2d || !renderer) return () => {};
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -275,29 +335,28 @@ void main() {
       const { width, height } = view;
       const scaleX = canvas.width / (width + PAD * 2);
       const scaleY = canvas.height / (height + PAD * 2);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(program);
-      gl.uniform2f(uniforms.uCenter, (PAD + width / 2) * scaleX, (PAD + height / 2) * scaleY);
-      gl.uniform2f(uniforms.uHalf, (width / 2) * scaleX, (height / 2) * scaleY);
-      gl.uniform1f(uniforms.uRadius, Math.min(s.radius, width / 2, height / 2) * scaleX);
-      gl.uniform1f(uniforms.uPx, view.ratio);
       const r = Math.min(s.radius, width / 2, height / 2);
       const [rimX, rimY] = rimPoint(state.spot, width / 2, height / 2, r);
       const pull =
         1 - Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) / Math.max(Math.hypot(rimX, rimY), 0.0001);
-      gl.uniform1f(uniforms.uSpot, state.spot);
-      gl.uniform2f(uniforms.uEntry, rimX * pull * scaleX, rimY * pull * scaleY);
-      gl.uniform3fv(uniforms.uLineColor, toRgb(s.lineColor));
-      gl.uniform3fv(uniforms.uBaseColor, toRgb(s.baseColor));
-      gl.uniform1f(uniforms.uIntensity, s.intensity * (state.level + state.press * 0.8));
-      gl.uniform2f(uniforms.uWindow, s.shineSize / 360 + state.press * 0.06, s.shineFade / 360 + 0.0001);
-      gl.uniform1f(uniforms.uThickness, s.thickness);
-      gl.uniform1f(uniforms.uGlow, s.glow);
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindVertexArray(null);
+      renderer.renderTo(canvas, ctx2d, {
+        cx: (PAD + width / 2) * scaleX,
+        cy: (PAD + height / 2) * scaleY,
+        hx: (width / 2) * scaleX,
+        hy: (height / 2) * scaleY,
+        radius: r * scaleX,
+        ratio: view.ratio,
+        spot: state.spot,
+        ex: rimX * pull * scaleX,
+        ey: rimY * pull * scaleY,
+        lineColor: toRgb(s.lineColor),
+        baseColor: toRgb(s.baseColor),
+        intensity: s.intensity * (state.level + state.press * 0.8),
+        winX: s.shineSize / 360 + state.press * 0.06,
+        winY: s.shineFade / 360 + 0.0001,
+        thickness: s.thickness,
+        glow: s.glow
+      });
     };
 
     const frame = (now) => {
@@ -419,10 +478,6 @@ void main() {
       window.removeEventListener('pointercancel', onPointerEnd);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       targetEl.removeEventListener('pointerdown', onPointerDown);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(program);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   };
 })();
