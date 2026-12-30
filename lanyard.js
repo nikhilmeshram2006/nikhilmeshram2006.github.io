@@ -578,7 +578,7 @@ const drawPortfolioCardPass = (side, isDark) => {
 
     const projects = [
       ['F1 Telemetry Analyzer', 'Python · OpenF1 API'],
-      ['Shorekeeper Store', 'E-Commerce · Sub-1s'],
+      ['Project-Stuzha', 'Cross-Platform IDE'],
       ['AUREL', 'Music Streaming App'],
       ['Nikflix', 'Theater Video Player']
     ];
