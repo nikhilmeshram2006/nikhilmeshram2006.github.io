@@ -18,7 +18,7 @@ const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 1024;
+const FACE_WIDTH = 2048;
 
 const FINISHES = {
   glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
@@ -327,6 +327,9 @@ const buildEnvironment = (renderer) => {
 const makeCanvasTexture = (canvas, anisotropy) => {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = anisotropy;
   return texture;
 };
@@ -475,11 +478,13 @@ const pathClose = (ctx, x, y, h, r) => {
 const drawPortfolioCardPass = (side, isDark) => {
   const width = 1024;
   const height = 1440;
+  const scale = 2;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
+  ctx.scale(scale, scale);
 
   const bg = isDark ? '#ffffff' : '#0a0a0c';
   const fg = isDark ? '#000000' : '#ffffff';
