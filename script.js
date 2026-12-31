@@ -151,7 +151,7 @@
       }
     }
 
-    const duration = 720;
+    const duration = 1200;
     const band = 0.28;
     const smallSize = Math.max(4, Math.round(cellSize * 0.55));
     const smallOffset = Math.floor((cellSize - smallSize) * 0.5);
@@ -263,7 +263,7 @@
     transition.ready
       .then(() => {
         if (cleaned) return;
-        const duration = 950;
+        const duration = 1500;
         const easing = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
         const startX = ((1 + pad) * vw) / 2;
         const startY = -((1 + pad) * vh) / 2;
